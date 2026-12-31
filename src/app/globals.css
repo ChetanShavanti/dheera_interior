@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+ * Dheera Interiors — Centralized Design Tokens (Warm Minimalist System)
+ * Adjust these variables to re-theme the entire website effortlessly.
+ * -------------------------------------------------------------------------- */
+:root {
+  --color-bg: #faf8f5; /* Warm Alabaster */
+  --color-surface: #f2efe9; /* Soft Linen */
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #e9e4db;
+  --color-border: #dcd5c9;
+  --color-border-strong: #c8bfb0;
+
+  --color-text: #1f1e1c; /* Deep Charcoal */
+  --color-text-muted: #57524a; /* High-contrast secondary text (~7.3:1 on #FAF8F5) */
+  --color-text-subtle: #665f56; /* AA compliant metadata text (~5.7:1 on #FAF8F5) */
+
+  --color-accent: #9e6b4f; /* Muted Terracotta / Warm Clay */
+  --color-accent-text: #815238; /* Accessible terracotta for small text (~5.9:1 on #FAF8F5) */
+  --color-accent-soft: #efe5de;
+
+  --color-sage: #2c3e35; /* Deep Sage for primary CTAs (~11.4:1 contrast with alabaster) */
+  --color-sage-hover: #213029;
+  --color-sage-soft: #e3e8e5;
+
+  --radius-card: 0.5rem;
+  --radius-control: 0.375rem;
+}
+
+@theme inline {
+  --color-alabaster: var(--color-bg);
+  --color-linen: var(--color-surface);
+  --color-elevated: var(--color-surface-elevated);
+  --color-charcoal: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-subtle: var(--color-text-subtle);
+  --color-clay: var(--color-accent);
+  --color-clay-dark: var(--color-accent-text);
+  --color-sage: var(--color-sage);
+  --color-sage-hover: var(--color-sage-hover);
+  --color-sand: var(--color-border);
+
+  --font-heading: var(--font-cormorant), var(--font-devanagari), "Georgia", serif;
+  --font-sans: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+.font-display,
+.font-heading {
+  font-family: var(--font-heading);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Custom architectural range slider for Estimator & Before/After */
+input[type="range"].dheera-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-border-strong);
+  outline: none;
+}
+
+input[type="range"].dheera-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 2px 6px rgba(31, 30, 28, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].dheera-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 2px 6px rgba(31, 30, 28, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].dheera-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Crisp focus visibility for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Warm linen architectural skeleton shimmer */
+@keyframes dheera-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.dheera-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 25%,
+    var(--color-surface-muted) 50%,
+    var(--color-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: dheera-shimmer 1.35s ease-in-out infinite;
+}
+
+/* Subtle loading bar sweep for intro splash */
+@keyframes dheera-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.dheera-loader-bar {
+  transform-origin: left center;
+  animation: dheera-progress 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Desktop fine-pointer designer cursor enhancement (keeps native accessibility intact) */
+@media (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  body.dheera-cursor-active,
+  body.dheera-cursor-active a,
+  body.dheera-cursor-active button,
+  body.dheera-cursor-active [role="tab"],
+  body.dheera-cursor-active [role="button"] {
+    cursor: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .dheera-cursor-dot,
+  .dheera-cursor-ring {
+    display: none !important;
+  }
+}
+
+.dheera-cursor-dot,
+.dheera-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform, width, height, opacity;
+}
+
+.dheera-cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.dheera-cursor-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(44, 62, 53, 0.55);
+  background-color: rgba(250, 248, 245, 0.14);
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    opacity 0.2s ease;
+}
+
+.dheera-cursor-ring[data-hover="true"] {
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  margin-top: -26px;
+  border-color: var(--color-accent);
+  background-color: rgba(158, 107, 79, 0.12);
+}
+
+.dheera-cursor-ring[data-label="true"] {
+  width: 68px;
+  height: 68px;
+  margin-left: -34px;
+  margin-top: -34px;
+  border-color: var(--color-sage);
+  background-color: rgba(44, 62, 53, 0.9);
+}
+
+.dheera-cursor-ring[data-pressed="true"] {
+  transform: scale(0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dheera-skeleton,
+  .dheera-loader-bar {
+    animation: none;
+  }
+}

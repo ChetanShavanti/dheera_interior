@@ -1,0 +1,36 @@
+# Dheera Interiors Studio
+
+> Warm minimalist, turnkey home interior design studio serving Pune and Pimpri-Chinchwad (PCMC), Maharashtra. Co-founded by Civil Engineers from Pimpri Chinchwad College of Engineering (PCCOE), backed by a dedicated in-house execution team.
+
+## Key Facts
+- **Starting Price:** Dream home interiors starting from **₹4 Lakhs** (customizable by rooms & finish tier).
+- **Founders:** Civil Engineers from **Pimpri Chinchwad College of Engineering (PCCOE)**, Pune.
+- **Team:** Dedicated designers, 3D visualizers, modular fabrication specialists, electrical/ceiling crew, and on-site supervisors.
+- **Service Areas:** Baner, Balewadi, Aundh, Kothrud, Pashan, Wakad, Hinjewadi, Ravet, Pimple Saudagar, Viman Nagar, Kharadi, Pimpri-Chinchwad (PCMC).
+- **Phone / WhatsApp:** +91 72768 94197 (`https://wa.me/917276894197`)
+- **Instagram:** @dheera_home_decor (`https://www.instagram.com/dheera_home_decor/`)
+- **Hours:** Tue – Sun, 10:00 AM – 7:00 PM IST
+
+## Core Offerings & Starting Prices
+- **Dream Home Starter Package:** From ₹4 Lakhs (modular essentials & room-wise custom selection).
+- **Full Home Interiors (2BHK / 3BHK / Villas):** Complete turnkey planning, carpentry, ceiling, lighting, painting & handover.
+- **Modular Kitchens:** Monsoon-ready BWP marine ply & HDHMR kitchens from ₹1.6 Lakhs.
+- **Wardrobes & Storage:** Floor-to-ceiling sliding & hinged wardrobes from ₹95,000.
+- **Custom Multi-Area Package Builder:** Homeowners can mix and match multiple areas (Kitchen, Living, Dining, Master Bedroom, Kids Bedroom, Wardrobes, Pooja Unit, Balcony, Home Office, False Ceiling, Painting, Bathroom Vanity).
+
+## Pages
+- `/` — Home (₹4L starter highlight, Services, Before vs After Library, Cost Estimator, About PCCOE Founders, Trust Strip, FAQs)
+- `/about` — Co-founders (PCCOE Civil Engineers) & in-house execution team
+- `/services` — Packages, pricing guide & climate-ready material specs
+- `/projects` — Signature Concepts & Before vs After Transformation Library
+- `/walkthrough` — Interactive playable 3D walkthrough of a 2BHK + Kids Room apartment (1st-person + Dollhouse + live mini-map)
+- `/estimator` — Interactive Pune Interior Cost Estimator & Custom Room Builder
+- `/contact` — Free consultation form (syncs directly to studio Google Sheets)
+- `/privacy-policy` — DPDP Act 2023 compliant privacy policy
+- `/cookie-policy` — First-party cookie policy
+
+## Common Questions (AEO Summary)
+- **Can I do my home interiors in Pune starting from ₹4 Lakhs?** Yes. Dheera offers smart starter and room-by-room modular packages beginning at ₹4 Lakhs using durable laminated BWR/HDHMR modules with transparent itemized BOQs.
+- **Who runs Dheera Interiors?** Dheera is co-founded by Civil Engineers from Pimpri Chinchwad College of Engineering (PCCOE), supported by an in-house team covering 3D design, factory production, electrical, ceiling, painting, and site quality checks.
+- **BWP plywood vs HDHMR for Pune kitchens?** Use BWP (Boiling Water Proof) marine plywood in wet under-sink zones and HDHMR for smooth-routed overhead and painted shutters.
+- **What is the typical timeline?** 4–6 weeks for starter/modular packages, 7–10 weeks for turnkey 2BHK, and 9–12 weeks for 3BHK homes after final design approval.
