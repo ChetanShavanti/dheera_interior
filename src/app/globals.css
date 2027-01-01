@@ -164,76 +164,106 @@ input[type="range"].dheera-slider:focus-visible::-webkit-slider-thumb {
 
 @media (max-width: 1023px) {
   .dheera-cursor-dot,
-  .dheera-cursor-ring {
+  .dheera-cursor-ring-wrap {
     display: none !important;
   }
 }
 
 .dheera-cursor-dot,
-.dheera-cursor-ring {
+.dheera-cursor-ring-wrap {
   position: fixed;
   top: 0;
   left: 0;
   pointer-events: none;
   z-index: 9999;
-  will-change: transform, width, height, opacity;
+  will-change: transform, opacity;
 }
 
 .dheera-cursor-dot {
   width: 7px;
   height: 7px;
-  margin-left: -3.5px;
-  margin-top: -3.5px;
   border-radius: 9999px;
   background-color: var(--color-accent);
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 0 0 2px rgba(250, 248, 245, 0.7);
+  transition: opacity 0.16s ease;
 }
 
-.dheera-cursor-ring {
+.dheera-cursor-ring-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 34px;
   height: 34px;
-  margin-left: -17px;
-  margin-top: -17px;
+  transition: opacity 0.18s ease;
+}
+
+.dheera-cursor-ring-bg {
+  position: absolute;
+  inset: 0;
   border-radius: 9999px;
-  border: 1.5px solid rgba(44, 62, 53, 0.55);
-  background-color: rgba(250, 248, 245, 0.14);
+  border: 1.5px solid rgba(44, 62, 53, 0.58);
+  background-color: rgba(250, 248, 245, 0.12);
+  backdrop-filter: blur(2px);
+  will-change: transform;
   transition:
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.22s ease,
-    border-color 0.22s ease,
-    opacity 0.2s ease;
+    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dheera-cursor-ring[data-hover="true"] {
-  width: 52px;
-  height: 52px;
-  margin-left: -26px;
-  margin-top: -26px;
+.dheera-cursor-ring-bg[data-mode="hover"] {
   border-color: var(--color-accent);
-  background-color: rgba(158, 107, 79, 0.12);
+  background-color: rgba(158, 107, 79, 0.14);
 }
 
-.dheera-cursor-ring[data-label="true"] {
-  width: 68px;
-  height: 68px;
-  margin-left: -34px;
-  margin-top: -34px;
+.dheera-cursor-ring-bg[data-mode="label"] {
   border-color: var(--color-sage);
-  background-color: rgba(44, 62, 53, 0.9);
+  background-color: rgba(44, 62, 53, 0.92);
 }
 
-.dheera-cursor-ring[data-pressed="true"] {
-  transform: scale(0.88);
+.dheera-cursor-label {
+  position: relative;
+  z-index: 1;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-bg);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  white-space: nowrap;
+}
+
+/* Smooth GPU-composited architectural section reveals */
+.dheera-reveal-init {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dheera-reveal-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Subtle architectural scrollbar polish */
+@media (min-width: 1024px) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) var(--color-bg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dheera-skeleton,
   .dheera-loader-bar {
     animation: none;
+  }
+  .dheera-reveal-init {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

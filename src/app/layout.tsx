@@ -13,6 +13,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { StructuredData } from "@/components/StructuredData";
 import { PageLoader } from "@/components/PageLoader";
 import { DesignerCursor } from "@/components/DesignerCursor";
+import { MotionShell } from "@/components/MotionShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
 
 const cormorant = Cormorant_Garamond({
@@ -113,6 +114,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] antialiased">
         <LanguageProvider>
+          <MotionShell />
           <PageLoader />
           <DesignerCursor />
           <a
