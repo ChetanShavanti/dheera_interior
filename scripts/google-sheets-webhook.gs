@@ -1,24 +1,29 @@
 /**
  * Dheera Interiors — Google Sheets Lead Capture + Instant Email Alert Webhook
  *
- * No SMTP / Brevo API key needed! Uses Google's built-in MailApp to instantly
- * email both co-founders whenever a new enquiry or estimate enters the sheet.
- * (Limit on free Gmail: 100 emails/day — easily upgradable to Brevo later.)
+ * Fixes included:
+ * - Prevents `#ERROR!` on `+91 ...` mobile numbers permanently by formatting
+ *   Column E (`Mobile (+91)`) as Plain Text (`@`) AND escaping leading `+`/`=`/`-`/`@`
+ *   so Google Sheets never parses phone numbers or messages as formulas.
+ * - Sends instant HTML email alerts (no SMTP / Brevo key needed!) via MailApp to:
+ *     - chetanshavanti9@gmail.com
+ *     - dhanashree8940@gmail.com
+ * - Includes `fixExistingMobileNumbers()` to clean up any existing `#ERROR!` rows.
  *
  * Update Setup (keeps your exact same /exec URL!):
  * 1. Open your Google Sheet -> Extensions -> Apps Script.
  * 2. Select ALL old code, delete it, and paste this entire file.
  * 3. Click Save (Ctrl+S).
- * 4. In the top dropdown next to "Debug", select `testEmailAlert` and click Run.
- *    - Authorize the new "Send email as you" permission (click Advanced -> Go to project -> Allow).
- *    - Check both inboxes for the test alert!
+ * 4. In the top dropdown next to "Debug":
+ *    a) Run `fixExistingMobileNumbers` (fixes Column E format + existing #ERROR! cells).
+ *    b) Run `testEmailAlert` (grants MailApp permission & tests both inboxes).
  * 5. Click Deploy -> Manage deployments -> Edit (pencil icon) ->
  *    set Version to "New version" -> click Deploy -> Done.
  */
 
 const SHEET_NAME = "Enquiries";
 const NOTIFY_EMAILS = [
-  "chetanshavanti27@gmail.com",
+  "chetanshavanti9@gmail.com",
   "dhanashree8940@gmail.com",
 ];
 
@@ -39,6 +44,18 @@ const HEADERS = [
   "Message",
 ];
 
+/**
+ * Prevents Google Sheets formula parse errors (`#ERROR!`) on values starting
+ * with `+` (like `+91 72768 94197`), `=`, `-`, or `@`.
+ */
+function sheetSafeText(value) {
+  const str = String(value == null ? "" : value).trim();
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
+
 function getOrCreateSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
@@ -50,6 +67,8 @@ function getOrCreateSheet() {
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
+  // Ensure Column E (Mobile +91) is always Plain Text so `+91` never becomes a formula
+  sheet.getRange("E:E").setNumberFormat("@");
   return sheet;
 }
 
@@ -63,12 +82,15 @@ function escapeHtml(value) {
 
 function sendLeadEmail(data, istTime, sheetUrl) {
   const isEstimator = data.source === "cost_estimator";
-  const leadType = isEstimator ? "Cost Estimator Lead" : "Free Consultation Enquiry";
+  const leadType = isEstimator
+    ? "Cost Estimator Lead"
+    : "Free Consultation Enquiry";
   const name = data.name || "New Homeowner";
   const localityPart = data.locality ? ` · ${data.locality}` : "";
   const subject = `[Dheera] ${leadType}: ${name}${localityPart}`;
 
-  const phoneDigits = String(data.phone || "").replace(/\D/g, "");
+  const phoneClean = String(data.phone || "").replace(/^'/, "");
+  const phoneDigits = phoneClean.replace(/\D/g, "");
   const waDigits = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
   const waText = encodeURIComponent(
     `Hi ${name}, thank you for reaching out to Dheera Interiors! We received your ${leadType} (${data.referenceId || ""}). When is a good time for a quick call?`
@@ -80,7 +102,7 @@ function sendLeadEmail(data, istTime, sheetUrl) {
     ["Type", leadType],
     ["Time (IST)", istTime],
     ["Name", name],
-    ["Mobile", data.phone || "-"],
+    ["Mobile", phoneClean || "-"],
     ["Email", data.email || "-"],
     ["Property Type", data.propertyType || "-"],
     ["Locality", data.locality || "-"],
@@ -150,22 +172,27 @@ function doPost(e) {
       "dd-MMM-yyyy HH:mm:ss"
     );
 
-    sheet.appendRow([
+    const newRow = sheet.getLastRow() + 1;
+    const rowValues = [
       istTime,
-      data.referenceId || "",
-      data.source || "",
-      data.name || "",
-      data.phone || "",
-      data.email || "",
-      data.propertyType || "",
-      data.locality || "",
-      data.budget || "",
-      data.carpetArea || "",
-      data.scope || "",
-      data.finishTier || "",
-      data.estimateSummary || "",
-      data.message || "",
-    ]);
+      sheetSafeText(data.referenceId),
+      sheetSafeText(data.source),
+      sheetSafeText(data.name),
+      sheetSafeText(data.phone),
+      sheetSafeText(data.email),
+      sheetSafeText(data.propertyType),
+      sheetSafeText(data.locality),
+      sheetSafeText(data.budget),
+      data.carpetArea === undefined || data.carpetArea === null ? "" : data.carpetArea,
+      sheetSafeText(data.scope),
+      sheetSafeText(data.finishTier),
+      sheetSafeText(data.estimateSummary),
+      sheetSafeText(data.message),
+    ];
+
+    // Write mobile column explicitly as Plain Text first so `+91` never triggers #ERROR!
+    sheet.getRange(newRow, 5).setNumberFormat("@");
+    sheet.getRange(newRow, 1, 1, rowValues.length).setValues([rowValues]);
 
     let emailSent = false;
     try {
@@ -194,14 +221,44 @@ function doGet() {
   return ContentService.createTextOutput(
     JSON.stringify({
       status: "Dheera Google Sheets webhook with instant email alerts is live.",
-      recipients: NOTIFY_EMAILS.length,
+      recipients: NOTIFY_EMAILS,
     })
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
 /**
- * Run this ONCE manually inside Apps Script to authorize email sending
- * and verify instant delivery to both co-founder inboxes.
+ * One-click helper to fix all existing `#ERROR!` mobile numbers in Column E
+ * and format the entire column as Plain Text.
+ */
+function fixExistingMobileNumbers() {
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
+  sheet.getRange("E:E").setNumberFormat("@");
+  if (lastRow < 2) return;
+
+  const range = sheet.getRange(2, 5, lastRow - 1, 1);
+  const formulas = range.getFormulas();
+  const displayValues = range.getValues();
+
+  const fixed = displayValues.map((row, idx) => {
+    const rawFormula = formulas[idx][0];
+    if (rawFormula && rawFormula.startsWith("=")) {
+      // Convert broken `=+91 84210 90583` formula back to plain text `+91 84210 90583`
+      return ["'" + rawFormula.replace(/^=/, "")];
+    }
+    const val = String(row[0] || "").trim();
+    if (val.startsWith("+")) {
+      return ["'" + val];
+    }
+    return [val];
+  });
+
+  range.setValues(fixed);
+}
+
+/**
+ * Run ONCE manually inside Apps Script to authorize MailApp and verify
+ * instant alerts reach both chetanshavanti9@gmail.com & dhanashree8940@gmail.com.
  */
 function testEmailAlert() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -220,7 +277,7 @@ function testEmailAlert() {
       propertyType: "2BHK Apartment",
       locality: "Baner",
       budget: "₹4 – ₹6 Lakhs (Starter)",
-      message: "Email alert test from Apps Script.",
+      message: "Email alert & Plain Text mobile test from Apps Script.",
     },
     istTime,
     ss.getUrl()
