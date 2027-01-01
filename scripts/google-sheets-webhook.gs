@@ -49,11 +49,7 @@ const HEADERS = [
  * with `+` (like `+91 72768 94197`), `=`, `-`, or `@`.
  */
 function sheetSafeText(value) {
-  const str = String(value == null ? "" : value).trim();
-  if (/^[=+\-@\t\r]/.test(str)) {
-    return "'" + str;
-  }
-  return str;
+  return String(value == null ? "" : value).trim().replace(/^'+/, "");
 }
 
 function getOrCreateSheet() {
@@ -190,8 +186,9 @@ function doPost(e) {
       sheetSafeText(data.message),
     ];
 
-    // Write mobile column explicitly as Plain Text first so `+91` never triggers #ERROR!
+    // Format row cells as Plain Text FIRST where `+` or `=` can appear (zero #ERROR!, zero visible apostrophe!)
     sheet.getRange(newRow, 5).setNumberFormat("@");
+    sheet.getRange(newRow, 14).setNumberFormat("@");
     sheet.getRange(newRow, 1, 1, rowValues.length).setValues([rowValues]);
 
     let emailSent = false;
@@ -238,21 +235,17 @@ function fixExistingMobileNumbers() {
 
   const range = sheet.getRange(2, 5, lastRow - 1, 1);
   const formulas = range.getFormulas();
-  const displayValues = range.getValues();
+  const values = range.getValues();
 
-  const fixed = displayValues.map((row, idx) => {
+  const fixed = values.map((row, idx) => {
     const rawFormula = formulas[idx][0];
     if (rawFormula && rawFormula.startsWith("=")) {
-      // Convert broken `=+91 84210 90583` formula back to plain text `+91 84210 90583`
-      return ["'" + rawFormula.replace(/^=/, "")];
+      return [rawFormula.replace(/^=/, "").trim()];
     }
-    const val = String(row[0] || "").trim();
-    if (val.startsWith("+")) {
-      return ["'" + val];
-    }
-    return [val];
+    return [String(row[0] || "").trim().replace(/^'+/, "")];
   });
 
+  range.setNumberFormat("@");
   range.setValues(fixed);
 }
 
