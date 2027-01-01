@@ -50,6 +50,11 @@ export async function submitLeadForm(
 
   // Option A: Google Sheets (via free Google Apps Script Web App)
   if (googleSheetsUrl) {
+    const sheetPhone = payload.phone.trim().replace(/^'+/, "");
+    const safeSheetPhone = /^[=+\-@\t\r]/.test(sheetPhone)
+      ? `'${sheetPhone}`
+      : sheetPhone;
+
     await fetch(googleSheetsUrl, {
       method: "POST",
       mode: "no-cors",
@@ -61,7 +66,7 @@ export async function submitLeadForm(
         referenceId,
         source: payload.source,
         name: payload.name,
-        phone: payload.phone,
+        phone: safeSheetPhone,
         email: payload.email,
         propertyType: payload.propertyType || "",
         locality: payload.locality || "",

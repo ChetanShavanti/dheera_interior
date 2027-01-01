@@ -49,7 +49,13 @@ const HEADERS = [
  * with `+` (like `+91 72768 94197`), `=`, `-`, or `@`.
  */
 function sheetSafeText(value) {
-  return String(value == null ? "" : value).trim().replace(/^'+/, "");
+  const str = String(value == null ? "" : value).trim().replace(/^'+/, "");
+  // In Apps Script, setValues() uses USER_ENTERED parsing — leading `'` forces
+  // Google Sheets to store `+91 ...` as pure text (the `'` is hidden in the cell!).
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
 }
 
 function getOrCreateSheet() {
@@ -230,7 +236,6 @@ function doGet() {
 function fixExistingMobileNumbers() {
   const sheet = getOrCreateSheet();
   const lastRow = sheet.getLastRow();
-  sheet.getRange("E:E").setNumberFormat("@");
   if (lastRow < 2) return;
 
   const range = sheet.getRange(2, 5, lastRow - 1, 1);
@@ -239,13 +244,21 @@ function fixExistingMobileNumbers() {
 
   const fixed = values.map((row, idx) => {
     const rawFormula = formulas[idx][0];
-    if (rawFormula && rawFormula.startsWith("=")) {
-      return [rawFormula.replace(/^=/, "").trim()];
-    }
-    return [String(row[0] || "").trim().replace(/^'+/, "")];
+    const clean = (
+      rawFormula && rawFormula.startsWith("=")
+        ? rawFormula.replace(/^=/, "")
+        : String(row[0] || "")
+    )
+      .trim()
+      .replace(/^'+/, "");
+
+    if (!clean) return [""];
+    return [/^[=+\-@\t\r]/.test(clean) ? "'" + clean : clean];
   });
 
-  range.setNumberFormat("@");
+  // Clear old broken formulas first, switch format to Plain Text, then write text values
+  range.clearContent();
+  sheet.getRange("E:E").setNumberFormat("@");
   range.setValues(fixed);
 }
 
